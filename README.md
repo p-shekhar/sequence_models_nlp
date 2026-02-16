@@ -3,7 +3,7 @@
 This repository implements classic neural language models with a shared training and evaluation workflow.
 
 - Baseline: Bengio-style Neural Probabilistic Language Model (NPLM)
-- Comparison model: Simple RNN language model
+- Comparison models: Simple RNN and LSTM language models
 - Shared support for:
   - PTB and custom text-file datasets
   - checkpointing and metrics
@@ -14,16 +14,20 @@ This repository implements classic neural language models with a shared training
 
 - `src/models/nplm.py`: feed-forward N-gram language model with optional direct connection.
 - `src/models/rnn.py`: simple stacked `nn.RNN` language model over fixed context windows.
+- `src/models/lstm.py`: stacked `nn.LSTM` language model over fixed context windows.
 
 ## Project Structure
 
 - `main.py`: top-level CLI entrypoint.
 - `src/train/train_nplm.py`: NPLM training loop.
 - `src/train/train_rnn.py`: RNN training loop (with per-batch progress bars).
+- `src/train/train_lstm.py`: LSTM training loop (with per-batch progress bars).
 - `scripts/use_nplm.py`: inference + embedding tooling for NPLM.
 - `scripts/use_rnn.py`: inference + embedding tooling for RNN.
+- `scripts/use_lstm.py`: inference + embedding tooling for LSTM.
 - `configs/config_nplm.yaml`: default NPLM config.
 - `configs/config_rnn.yaml`: default RNN config.
+- `configs/config_lstm.yaml`: default LSTM config.
 - `scripts/download_PTB.py`: PTB downloader.
 - `scripts/download_wikitext2.py`: WikiText-2 downloader.
 - `scripts/download_wikitext103.py`: WikiText-103 downloader.
@@ -48,6 +52,8 @@ Available commands:
 - `use-nplm`
 - `train-rnn`
 - `use-rnn`
+- `train-lstm`
+- `use-lstm`
 
 ## Datasets
 
@@ -122,9 +128,33 @@ Use a trained checkpoint:
 uv run python main.py use-rnn --prompt "the meaning of life is" --top-k 10 --generate 25
 ```
 
+## Quickstart: LSTM
+
+Train with default config:
+
+```bash
+uv run python main.py train-lstm --config configs/config_lstm.yaml
+```
+
+Train on WikiText-103:
+
+```bash
+uv run python main.py train-lstm \
+  --dataset text-files \
+  --train-file data/wikitext-103/wiki.train.tokens \
+  --valid-file data/wikitext-103/wiki.valid.tokens \
+  --test-file data/wikitext-103/wiki.test.tokens
+```
+
+Use a trained checkpoint:
+
+```bash
+uv run python main.py use-lstm --prompt "the meaning of life is" --top-k 10 --generate 25
+```
+
 ## Embedding Analysis
 
-Both `use-nplm` and `use-rnn` support:
+`use-nplm`, `use-rnn`, and `use-lstm` support:
 
 - token vector inspection: `--token`
 - nearest neighbors: `--similar`
@@ -147,6 +177,11 @@ Training writes timestamped outputs by default:
 - metrics JSON in `artifacts/...`
 - run logs in `logs/...`
 
+Training progress behavior:
+
+- Per-batch progress bars are shown in the terminal during training/validation/testing.
+- Logs only store run metadata and epoch-level summaries (batch bar updates are not recorded).
+
 ## Expected Runtime and Memory
 
 These are rough ranges for this codebase and depend heavily on hyperparameters (`context_size`, `embedding_dim`, `hidden_dim`, batch size), storage speed, and hardware.
@@ -163,6 +198,29 @@ Practical guidance:
 - Move to WikiText-2 for model comparison with manageable cost.
 - Use WikiText-103 only after configs are stable.
 - If you hit OOM, reduce `--batch-size` first, then `--embedding-dim` / `--hidden-dim`.
+
+## Project Plan
+
+This project roadmap is to progress from traditional sequence models to modern variants in clear stages:
+
+1. Traditional baselines:
+- N-gram-inspired neural LM (NPLM)
+- Vanilla RNN LM
+- LSTM LM
+
+2. Improved recurrent variants:
+- GRU and deeper recurrent stacks
+- Better regularization and optimization strategies
+- More systematic ablations across dataset scales
+
+3. Attention-era models:
+- Seq2Seq with attention
+- Stronger scaling and training recipes
+
+4. Modern LLM-aligned workflows:
+- Efficient fine-tuning approaches
+- Better evaluation suites and robustness checks
+- Reproducible experiment tracking and model comparison reports
 
 ## Notes
 

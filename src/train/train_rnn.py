@@ -71,6 +71,7 @@ class RNNTrainer:
         total_epochs: int,
     ) -> Metrics:
         self.model.train()
+        progress_stream = sys.__stdout__ if sys.__stdout__ is not None else sys.stdout
         total_loss = 0.0
         total_examples = 0
         total_batches = max(len(loader), 1)
@@ -85,7 +86,7 @@ class RNNTrainer:
             total_examples += batch_size
             total_loss += loss.item() * batch_size
             avg_loss = total_loss / max(total_examples, 1)
-            sys.stdout.write(
+            progress_stream.write(
                 self._progress_line(
                     phase="train",
                     epoch=epoch,
@@ -95,8 +96,9 @@ class RNNTrainer:
                     loss_value=avg_loss,
                 )
             )
-            sys.stdout.flush()
-        sys.stdout.write("\n")
+            progress_stream.flush()
+        progress_stream.write("\n")
+        progress_stream.flush()
         avg_loss = total_loss / max(total_examples, 1)
         return Metrics(loss=avg_loss, perplexity=math.exp(avg_loss))
 
@@ -110,6 +112,7 @@ class RNNTrainer:
         phase: str = "valid",
     ) -> Metrics:
         self.model.eval()
+        progress_stream = sys.__stdout__ if sys.__stdout__ is not None else sys.stdout
         total_loss = 0.0
         total_examples = 0
         total_batches = max(len(loader), 1)
@@ -121,7 +124,7 @@ class RNNTrainer:
             total_examples += batch_size
             total_loss += loss.item() * batch_size
             avg_loss = total_loss / max(total_examples, 1)
-            sys.stdout.write(
+            progress_stream.write(
                 self._progress_line(
                     phase=phase,
                     epoch=epoch,
@@ -131,8 +134,9 @@ class RNNTrainer:
                     loss_value=avg_loss,
                 )
             )
-            sys.stdout.flush()
-        sys.stdout.write("\n")
+            progress_stream.flush()
+        progress_stream.write("\n")
+        progress_stream.flush()
         avg_loss = total_loss / max(total_examples, 1)
         return Metrics(loss=avg_loss, perplexity=math.exp(avg_loss))
 

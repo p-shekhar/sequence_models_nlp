@@ -58,6 +58,30 @@ def build_parser() -> argparse.ArgumentParser:
         dest="use_rnn_help",
         help="Show use-rnn help message.",
     )
+    train_lstm_parser = subparsers.add_parser(
+        "train-lstm",
+        add_help=False,
+        help="Train simple LSTM language model.",
+    )
+    train_lstm_parser.add_argument(
+        "-h",
+        "--help",
+        action="store_true",
+        dest="train_lstm_help",
+        help="Show train-lstm help message.",
+    )
+    use_lstm_parser = subparsers.add_parser(
+        "use-lstm",
+        add_help=False,
+        help="Use a trained LSTM checkpoint for prediction/generation.",
+    )
+    use_lstm_parser.add_argument(
+        "-h",
+        "--help",
+        action="store_true",
+        dest="use_lstm_help",
+        help="Show use-lstm help message.",
+    )
     return parser
 
 
@@ -90,6 +114,18 @@ def main(argv: list[str] | None = None) -> int:
         if args.use_rnn_help:
             return use_rnn.main(["--help"])
         return use_rnn.main(remaining)
+    if args.command == "train-lstm":
+        from src.train import train_lstm
+
+        if args.train_lstm_help:
+            return train_lstm.main(["--help"])
+        return train_lstm.main(remaining)
+    if args.command == "use-lstm":
+        from scripts import use_lstm
+
+        if args.use_lstm_help:
+            return use_lstm.main(["--help"])
+        return use_lstm.main(remaining)
     parser.error(f"Unknown command: {args.command}")
     return 2
 
